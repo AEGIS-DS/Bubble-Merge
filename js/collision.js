@@ -58,7 +58,8 @@ function collideSegment(ball, ax, ay, bx, by) {
     }
 }
 function checkCollisions(deltaTime) {
-    mergeTimer += deltaTime;
+    mergeTimer -= deltaTime;
+    scoreMultTimer -= deltaTime;
     for (let i = 0; i < balls.length; i++) {
         for (let j = i + 1; j < balls.length; j++) {
             const b1 = balls[i];
@@ -67,10 +68,10 @@ function checkCollisions(deltaTime) {
             const dx = b2.x - b1.x;
             const dy = b2.y - b1.y;
             const distance = Math.sqrt(dx * dx + dy * dy);
-            const minDistance = b1.r + b2.r + 0.5;
-
+            const minDistance = b1.r + b2.r;
+            
             if (distance < minDistance) {
-                if (Math.abs(b1.r - b2.r) < 0.15 && distance <= minDistance && mergeTimer >= MERGE_DELAY) {
+                if (Math.abs(b1.r - b2.r) < 1 && distance <= minDistance && mergeTimer <= 0) {
                     let lvl = -1;
                     for (let k = 0; k < BALLS.length; k++) {
                         if (Math.abs(BALLS[k].r - b1.r) < 0.1) {
@@ -78,7 +79,7 @@ function checkCollisions(deltaTime) {
                             break;
                         }
                     }
-
+                    
                     if (lvl < BALLS.length) {
                         const newBall = {
                             x: (b1.x + b2.x) / 2,
@@ -92,11 +93,29 @@ function checkCollisions(deltaTime) {
                             vy: 0,
                             grounded: false
                         };
-
+                        
                         balls.splice(j, 1);
                         balls.splice(i, 1);
                         balls.push(newBall);
-                        mergeTimer = 0;
+                        if (scoreMultTimer > 0) {
+                            scoreMultTimer = 0.5;
+                            mult++
+                            if (mult >= 10) {
+                                mult = 10;
+                            }
+                        } else {
+                            mult = 1;
+                        }
+                        scoreMultTimer = 0.5;
+                        mergeTimer = 0.3;
+                        const val = 10 * mult;
+                        score += val;
+                        scores.push({
+                            x: newBall.x,
+                            y: newBall.y,
+                            value: val,
+                            life: 1
+                        });
                         return;
                     }
                 }

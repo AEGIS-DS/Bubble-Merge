@@ -9,6 +9,7 @@ function drawGame() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawNextPreviewBall(newRadius, newCol);
     drawContainer();
+    drawDash();
     drawPreviewBalls();
     drawCanvasBalls();
 
@@ -48,12 +49,62 @@ function drawBalls(x, y, r, c) {
 
     ctx.restore();
 }
+function drawScore(v, posX, posY, a) {
+    ctx.save();
+    ctx.translate(posX, posY);
+
+    ctx.globalAlpha = Math.max(0, a);
+
+    ctx.fillStyle = "black";
+    ctx.font = "bold 15px cursive";
+    ctx.strokeText("+" + `${v}`, 0, 0);
+
+    ctx.fillStyle = "white";
+    ctx.font = "bold 15px cursive";
+    ctx.fillText("+" + `${v}`, 0, 0);
+
+    ctx.restore();
+
+}
+function drawScoreboard() {
+    ctx.save();
+
+    ctx.strokeStyle = "black";
+    ctx.strokeRect(0, 0, 100, 40);
+    ctx.fillStyle = "rgb(216, 216, 255)";
+    ctx.fillRect(0, 0, 100, 40);
+
+    ctx.translate(10, 10);
+    ctx.fillStyle = "black";
+    ctx.font = "11px cursive";
+    ctx.fillText("Score: " + `${score}`, 0, 8);
+    ctx.fillText("Best: " + `${bestScore}`, 0, 20);
+
+    ctx.restore();
+}
+
 function drawPreviewBalls(mx, my, r, c) {
     mx = mouseX;
     my = mouseY > MIN_HEIGHT ? MIN_HEIGHT : mouseY;
     r = radius;
     c = col;
-    drawBalls(mx, my, r, c)
+    drawBalls(mx, my, r, c);
+}
+function drawDash() {
+    let mx = mouseX;
+    let my = mouseY > MIN_HEIGHT ? MIN_HEIGHT : mouseY;
+    let maxMY = 405;
+    ctx.save();
+
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.3;
+    ctx.setLineDash([30, 20]);
+    ctx.beginPath();
+    ctx.moveTo(mx, my);
+    ctx.lineTo(mx, maxMY);
+    ctx.stroke();
+    
+    ctx.restore();
 }
 function drawNextPreviewBall(r, c) {
     ctx.save();

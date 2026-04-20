@@ -10,13 +10,12 @@ const ctx = canvas.getContext("2d");
 canvas.width = 660;
 canvas.height = canvas.width;
 
-const G = 9.81;
+const G = 9.81 / 3;
 const PX_PER_METER = 100;
 const E = 0.65;
 const SLEEP_V = 12;
 const CONTAINER_MARGIN = 250;
 const MIN_HEIGHT = 100;
-const MERGE_DELAY = 0.3;
 
 let lastTime = performance.now();
 let mouseX, mouseY, lmx, lmy, lastCol, lastRadius, lastName, newRadius, newCol;
@@ -44,11 +43,11 @@ const BALLS = [
     { r: 38, c: color[5], mass: 2.4},
     { r: 42, c: color[6], mass: 2.7},
     { r: 46, c: color[7], mass: 3},
-    { r: 50, c: color[8], mass: 3.3},
-    { r: 54, c: color[9], mass: 3.6},
-    { r: 58, c: color[9], mass: 3.9},
-    { r: 62, c: color[9], mass: 4.2},
-    { r: 66, c: color[9], mass: 4.5}
+    { r: 34.5, c: color[8], mass: 3.3},
+    { r: 35.5, c: color[9], mass: 3.6},
+    { r: 36.5, c: color[10], mass: 3.9},
+    { r: 37.5, c: color[11], mass: 4.2},
+    { r: 38.5, c: color[12], mass: 4.5}
 ]
 let col = BALLS[0].c;
 let radius = BALLS[0].r;
@@ -58,7 +57,14 @@ let balls = [];
 let gameOver = false;
 let summonableBalls = [];
 let isPaused = false;
-let mergeTimer = 0;
+let mergeTimer = 0.3;
+let score = 0;
+let bestScore = null;
+let lastScore = 0;
+let scoreMultTimer = 0.5;
+let scores = [];
+let scoreFadeTime = 10;
+let mult = 1;
 
 // Inizializza le variabili
 lastCol = BALLS[0].c;

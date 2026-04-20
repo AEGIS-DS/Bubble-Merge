@@ -14,6 +14,7 @@ function resetGame() {
     col = BALLS[0].c;
     radius = BALLS[0].r;
     name = BALLS[0].name;
+    score = 0;
 }
 function isBallInsideContainer(ball) {
     const baseY = canvas.height - CONTAINER_MARGIN;

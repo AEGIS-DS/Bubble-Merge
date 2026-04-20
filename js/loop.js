@@ -16,6 +16,19 @@ function moveBall(ball, deltaTime) {
         checkContainerCollisions(ball);
     }
 }
+function updateScores(deltaTime) {
+    for (let i = scores.length - 1; i >= 0; i--) {
+        let s = scores[i];
+
+        s.life -= deltaTime;
+        s.y -= deltaTime * 50;
+
+        drawScore(s.value, s.x, s.y, s.life);
+        if (s.life <= 0) {
+            scores.splice(i, 1);
+        }
+    }
+}
 function update(currentTime) {
     if (gameOver) {
         drawGame();
@@ -51,12 +64,17 @@ function update(currentTime) {
     // Controllo game over
     for (let b of balls) {
         if (b.y + b.r >= canvas.height) {
+            lastScore = score;
             gameOver = true;
             break;
         }
     }
-
+    
+    bestScore = Math.max(score, lastScore);
+    
     drawGame();
+    updateScores(deltaTime);
+    drawScoreboard();
     requestAnimationFrame(update);
 }
 requestAnimationFrame(update);
