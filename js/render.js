@@ -7,10 +7,10 @@ Unauthorized copying, modification or distribution is strictly prohibited.
 */
 function drawGame() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    drawNextPreviewBall(newRadius, newCol);
     drawContainer();
     drawDash();
     drawPreviewBalls();
+    drawNextPreviewBall(newRadius, newCol);
     drawCanvasBalls();
 
     if (gameOver) {
@@ -69,9 +69,10 @@ function drawScore(v, posX, posY, a) {
 function drawScoreboard() {
     ctx.save();
 
+    ctx.lineWidth = 4;
     ctx.strokeStyle = "black";
-    ctx.strokeRect(0, 0, 100, 40);
-    ctx.fillStyle = "rgb(216, 216, 255)";
+    ctx.strokeRect(-2, -2, 104, 44);
+    ctx.fillStyle = "rgba(216, 216, 255, 0.5)";
     ctx.fillRect(0, 0, 100, 40);
 
     ctx.translate(10, 10);
@@ -110,6 +111,8 @@ function drawNextPreviewBall(r, c) {
     ctx.save();
     ctx.translate(canvas.width - 75, 0);
     ctx.lineWidth = 4;
+    ctx.fillStyle = "rgba(216, 216, 255, 0.5)"
+    ctx.fillRect(0, 0, canvas.width, 75);
     ctx.strokeRect(0, 0, canvas.width, 75);
 
     ctx.beginPath();
