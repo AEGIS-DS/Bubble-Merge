@@ -13,7 +13,7 @@ function moveBall(ball, deltaTime) {
     for (let i = 0; i < steps; i++) {
         ball.x += stepX;
         ball.y += stepY;
-        checkContainerCollisions(ball);
+        checkContainerCollisions(ball, deltaTime);
     }
 }
 function updateScores(deltaTime) {
@@ -33,12 +33,20 @@ function update(currentTime) {
     if (gameOver) {
         drawGame();
         requestAnimationFrame(update);
+        resetbtn.style.display = "block";
         return;
     }
 
     const deltaTime = (currentTime - lastTime) / 1000;
     lastTime = currentTime;
 
+    if (click) {
+        timerDelay -= deltaTime;
+        if (timerDelay <= 0) {
+            timerDelay = 0.5;
+            click = false;
+        }
+    }
     for (const b of balls) {
         if (!b.grounded) {
             b.vy += G * PX_PER_METER * deltaTime;
@@ -59,7 +67,7 @@ function update(currentTime) {
 
     checkCollisions(deltaTime);
     for (const b of balls) {
-        checkContainerCollisions(b);
+        checkContainerCollisions(b, deltaTime);
     }
     // Controllo game over
     for (let b of balls) {

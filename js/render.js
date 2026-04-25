@@ -30,9 +30,25 @@ function drawGameOver() {
 
     ctx.restore();
 }
-function drawBalls(x, y, r, c) {
+
+
+function drawBalls(x, y, r, c, angle) {
+
+    if (
+        x === undefined ||
+        y === undefined ||
+        r === undefined
+    ) {
+        x = 1;
+        y = 1;
+        r = 1;
+        return;
+    }
+
+
     ctx.save();
     ctx.translate(x, y);
+    ctx.rotate(angle)
 
     ctx.beginPath();
     ctx.strokeStyle = "black"
@@ -44,27 +60,57 @@ function drawBalls(x, y, r, c) {
     ctx.lineWidth = 4;
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.closePath();
+    ctx.fill();
     ctx.stroke();
+
+    ctx.save();
+    ctx.clip();
+
+    const gelShade = ctx.createRadialGradient(
+        -r * 0.35, -r * 0.45, r * 0.08,
+        r * 0.18, r * 0.24, r * 1.15
+    );
+    gelShade.addColorStop(0, `rgba(255, 255, 255, 0.44)`);
+    gelShade.addColorStop(0.4, `rgba(255, 255, 255, 0.08)`);
+    gelShade.addColorStop(1, `rgba(0, 0, 0, 0.28)`);
+    ctx.fillStyle = gelShade;
+    ctx.fillRect(-r * 1.4, -r * 1.4, r * 2.8, r * 2.8);
+
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.34, -r * 0.34, r * 0.3, r * 0.18, -0.45, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255, 255, 255, 0.32)`;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.08, -r * 0.14, r * 0.13, r * 0.09, -0.3, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255, 255, 255, 0.2)`;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.ellipse(r * 0.14, r * 0.3, r * 0.42, r * 0.25, 0.2, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(0, 0, 0, 0.12)`;
     ctx.fill();
 
     ctx.restore();
+    ctx.restore();
 }
+
+
 function drawScore(v, posX, posY, a) {
     ctx.save();
     ctx.translate(posX, posY);
 
     ctx.globalAlpha = Math.max(0, a);
 
+    ctx.font = "bold 15px cursive";
+
     ctx.fillStyle = "black";
     ctx.font = "bold 15px cursive";
     ctx.strokeText("+" + `${v}`, 0, 0);
-
     ctx.fillStyle = "white";
-    ctx.font = "bold 15px cursive";
     ctx.fillText("+" + `${v}`, 0, 0);
 
     ctx.restore();
-
 }
 function drawScoreboard() {
     ctx.save();
@@ -83,13 +129,15 @@ function drawScoreboard() {
 
     ctx.restore();
 }
-
-function drawPreviewBalls(mx, my, r, c) {
+function drawPreviewBalls(mx, my, r, c, ang, a1, a2, a3) {
     mx = mouseX;
     my = mouseY > MIN_HEIGHT ? MIN_HEIGHT : mouseY;
     r = radius;
     c = col;
-    drawBalls(mx, my, r, c);
+    ang = angle;
+    if (timerDelay >= 0.5) {
+        drawBalls(mx, my, r, c, angle, a1, a2, a3);
+    }
 }
 function drawDash() {
     let mx = mouseX;
@@ -98,13 +146,14 @@ function drawDash() {
     ctx.save();
 
     ctx.lineWidth = 2;
-    ctx.globalAlpha = 0.3;
+    if (timerDelay < 0.5) ctx.globalAlpha = 0;
+    else ctx.globalAlpha = 0.3;
     ctx.setLineDash([30, 20]);
     ctx.beginPath();
     ctx.moveTo(mx, my);
     ctx.lineTo(mx, maxMY);
     ctx.stroke();
-    
+
     ctx.restore();
 }
 function drawNextPreviewBall(r, c) {
@@ -115,13 +164,8 @@ function drawNextPreviewBall(r, c) {
     ctx.fillRect(0, 0, canvas.width, 75);
     ctx.strokeRect(0, 0, canvas.width, 75);
 
-    ctx.beginPath();
-    ctx.lineWidth = 4;
-    ctx.fillStyle = c;
-    ctx.arc(75 / 2, 75 / 2, r, 0, Math.PI * 2);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.fill();
+    drawBalls(75 / 2, 75 / 2, r, c, 0)
+    
     ctx.restore();
 
 }
@@ -149,6 +193,6 @@ function drawContainer() {
 }
 function drawCanvasBalls() {
     for (let b of balls) {
-        drawBalls(b.x, b.y, b.r, b.c)
+        drawBalls(b.x, b.y, b.r, b.c, b.angle)
     }
 }

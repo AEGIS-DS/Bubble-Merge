@@ -19,12 +19,12 @@ else if (initProb < 0.8) { newCol = BALLS[1].c; newRadius = BALLS[1].r }
 else if (initProb < 0.9) { newCol = BALLS[2].c; newRadius = BALLS[2].r }
 else { newCol = BALLS[3].c; newRadius = BALLS[3].r }
 
-document.addEventListener("mousedown", (e) => {
-    if (e.button === 0) {
-        
+canvas.addEventListener("mousedown", (e) => {
+    if (e.button === 0 && timerDelay >= 0.5) {
+        click = true;
         col = newCol;
         radius = newRadius
-        
+
         balls.push({
             x: mouseX,
             y: mouseY > MIN_HEIGHT ? MIN_HEIGHT : mouseY,
@@ -34,6 +34,7 @@ document.addEventListener("mousedown", (e) => {
             lw: 4,
             vx: 0,
             vy: 0,
+            angle: angle,
             grounded: false
         })
         lastCol = col;
@@ -48,8 +49,13 @@ document.addEventListener("mousedown", (e) => {
     }
 })
 document.addEventListener("mouseup", (e) => {
-    if (e.button === 0) {
+    if (e.button === 0 && timerDelay <= 0) {
+        click = false;
+    }
+})
+document.addEventListener("keydown", (e) => {
+    if (e.code === "Escape") {
 
     }
 })
-document.getElementById('resetButton').addEventListener('click', resetGame);
+document.addEventListener("keyup", () => { })

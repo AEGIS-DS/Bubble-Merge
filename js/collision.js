@@ -5,7 +5,7 @@ All rights reserved.
 This code is property of ΔΣGIS.
 Unauthorized copying, modification or distribution is strictly prohibited.
 */
-function checkContainerCollisions(ball) {
+function checkContainerCollisions(ball, deltaTime) {
     const baseY = canvas.height - CONTAINER_MARGIN;
     const topY = CONTAINER_MARGIN;
     const height = baseY - topY;
@@ -17,11 +17,11 @@ function checkContainerCollisions(ball) {
     const leftTopX = leftBaseX - height * tanAngle;
     const rightTopX = rightBaseX + height * tanAngle;
 
-    collideSegment(ball, leftBaseX, baseY, rightBaseX, baseY);
-    collideSegment(ball, leftTopX, topY, leftBaseX, baseY);
-    collideSegment(ball, rightTopX, topY, rightBaseX, baseY);
+    collideSegment(ball, leftBaseX, baseY, rightBaseX, baseY, deltaTime);
+    collideSegment(ball, leftTopX, topY, leftBaseX, baseY, deltaTime);
+    collideSegment(ball, rightTopX, topY, rightBaseX, baseY, deltaTime);
 }
-function collideSegment(ball, ax, ay, bx, by) {
+function collideSegment(ball, ax, ay, bx, by, deltaTime) {
     const vx = bx - ax;
     const vy = by - ay;
     const len2 = vx * vx + vy * vy;
@@ -54,6 +54,14 @@ function collideSegment(ball, ax, ay, bx, by) {
                 ball.vx -= 2 * dot * nx * E;
                 ball.vy -= 2 * dot * ny * E;
             }
+            const tx = -ny; // tangente
+            const ty = nx;
+    
+            // velocità lungo il piano
+            const vt = ball.vx * tx + ball.vy * ty;
+    
+            // rotazione
+            ball.angle = (ball.angle || 0) + (vt / ball.r) * deltaTime;
         }
     }
 }
@@ -69,9 +77,9 @@ function checkCollisions(deltaTime) {
             const dy = b2.y - b1.y;
             const distance = Math.sqrt(dx * dx + dy * dy);
             const minDistance = b1.r + b2.r;
-            
+
             if (distance < minDistance) {
-                if (Math.abs(b1.r - b2.r) < 1 && distance <= minDistance && mergeTimer <= 0) {
+                if (b1.r === b2.r && distance <= minDistance && mergeTimer <= 0) {
                     let lvl = -1;
                     for (let k = 0; k < BALLS.length; k++) {
                         if (Math.abs(BALLS[k].r - b1.r) < 0.1) {
@@ -79,7 +87,7 @@ function checkCollisions(deltaTime) {
                             break;
                         }
                     }
-                    
+
                     if (lvl < BALLS.length) {
                         const newBall = {
                             x: (b1.x + b2.x) / 2,
@@ -93,7 +101,7 @@ function checkCollisions(deltaTime) {
                             vy: 0,
                             grounded: false
                         };
-                        
+
                         balls.splice(j, 1);
                         balls.splice(i, 1);
                         balls.push(newBall);

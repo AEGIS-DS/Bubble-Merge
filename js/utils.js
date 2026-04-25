@@ -6,6 +6,7 @@ This code is property of ΔΣGIS.
 Unauthorized copying, modification or distribution is strictly prohibited.
 */
 function resetGame() {
+    resetbtn.style.display = "none";
     balls = [];
     gameOver = false;
     lastCol = BALLS[0].c;

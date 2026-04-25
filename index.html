@@ -28,8 +28,10 @@ v1.0.0.0
     </head>
 
     <body>
-        <canvas></canvas>
-        <button id="resetButton" style="margin-top: 10px; padding: 10px 20px; font-size: 16px;">Reset Game</button>
+        <div class="container">
+            <canvas></canvas>
+            <button id="resetBTN" class="resetbtn" onclick="resetGame()">Restart</button>
+        </div>
         <script src="js/state.js" defer></script>
         <script src="js/utils.js" defer></script>
         <script src="js/input.js" defer></script>
